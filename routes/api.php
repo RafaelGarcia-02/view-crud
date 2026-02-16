@@ -13,3 +13,6 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('courses',CourseController::class);
 Route::apiResource('students',StudentController::class);
 
+// añadimos rutas extras 
+Route::get('courses/{id}/students',[CourseController::class, 'students']);
+

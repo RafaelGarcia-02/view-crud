@@ -48,4 +48,15 @@ class CourseController extends Controller
         }
         
     }
+    public function students($id){
+        $course = Course::find($id);
+        if($course){
+            $students= $course->students;
+            return response()->json($students);
+          
+        }
+        else{
+            return response()->json(['message'=>'Course not found'],404);
+        }
+    }
 }

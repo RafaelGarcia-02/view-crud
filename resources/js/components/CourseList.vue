@@ -11,10 +11,27 @@
         </div>
         <div>
             <button @click="editar(c)" class="btn btn-sm btn-warning me-2">Editar</button>
-            <button @click="borrar(c.id)" class="btn btn-sm btn-danger">Eliminar</button>
+            <button @click="borrar(c.id)" class="btn btn-sm btn-danger me-2">Eliminar</button>
+            <button @click="listaEstudiantes(c)" class ="btn btn-sm btn-info">Lista de estudiantes</button>
         </div>
       </li>
     </ul>
+
+    <div v-if="mostrarPanelEstudiantes" class="card border-info mb-4 shadow-sm">
+      <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+        <span>Estudiantes inscritos en: <strong>{{ cursoSeleccionadoNombre }}</strong></span>
+        <button @click="mostrarPanelEstudiantes = false" class="btn btn-sm btn-light">✖ Cerrar</button>
+      </div>
+      <div class="card-body">
+        <ul v-if="estudiantesDelCurso.length > 0" class="list-group list-group-flush">
+          <li v-for="est in estudiantesDelCurso" :key="est.id" class="list-group-item">
+            {{ est.name }} {{ est.lastname }} </li>
+        </ul>
+        <p v-else class="text-muted mb-0">No hay estudiantes en este curso.</p>
+      </div>
+    </div>
+
+    
 
     <div class="card p-3 shadow-sm">
         <h3>{{ editando ? 'Editar curso' : 'Nuevo curso' }}</h3>
@@ -38,7 +55,12 @@ export default {
       form: { id: null, name: '', description: '' },
       filtro: '',
       editando: false,
-      apiBase: 'http://localhost:8080/api/courses' // Tu puerto 8080
+      apiBase: 'http://localhost:8080/api/courses', // Tu puerto 8080
+
+      // variables para lista de estudiantes especificos
+      mostrarPanelEstudiantes: false,
+      estudiantesDelCurso:[],
+      cursoSeleccionadoNombre: ''
     };
   },
   computed: {
@@ -80,6 +102,19 @@ export default {
       this.form = { id: null, name: '', description: '' };
       this.editando = false;
     },
+    async listaEstudiantes(curso) {
+      try {
+        // 1. Llamada a tu API (ajusta la URL según tu backend)
+        const res = await fetch(`http://localhost:8080/api/courses/${curso.id}/students`);
+        this.estudiantesDelCurso = await res.json();
+        
+        // 2. Guardamos el nombre para el título y mostramos el div
+        this.cursoSeleccionadoNombre = curso.name;
+        this.mostrarPanelEstudiantes = true;
+      } catch (error) {
+        console.error("Error cargando estudiantes:", error);
+      }
+    }
   },
   mounted() {
     this.cargarCursos();
