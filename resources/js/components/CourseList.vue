@@ -38,6 +38,15 @@
         <input v-model="form.name" placeholder="Nombre del curso" class="form-control mb-2">
         <textarea v-model="form.description" placeholder="Descripción" class="form-control mb-2"></textarea>
         
+        <!-- Nuevo para examen-->
+        <div class="col-md-4 mb-2"> 
+          <select v-model="form.estado" class="form-select">    
+            <option v-for="e in estados" :key="e" :value="e">
+              {{ e }}
+            </option>
+          </select>
+        </div>
+        
         <div class="d-flex gap-2">
             <button @click="guardar" class="btn btn-primary">{{ editando ? 'Actualizar' : 'Crear Curso' }}</button>
             <button v-if="editando" @click="resetForm" class="btn btn-secondary">Cancelar</button>
@@ -47,12 +56,15 @@
 </template>
 
 <script>
+import { all } from 'axios';
+
 export default {
   name: 'CourseList',
   data() {
     return {
       courses: [],
-      form: { id: null, name: '', description: '' },
+      form: { id: null, name: '', description: '' ,estado:'active'}, // nuevo para examen
+      estados:['active','draft','archived'], // nuevo para examen
       filtro: '',
       editando: false,
       apiBase: 'http://localhost:8080/api/courses', // Tu puerto 8080
@@ -78,15 +90,23 @@ export default {
     async guardar() {
       const method = this.editando ? 'PUT' : 'POST';
       const url = this.editando ? `${this.apiBase}/${this.form.id}` : this.apiBase;
-
+      if(this.editando){
+        await this.obtenerEstudiantesSilencioso(this.form.id);
+      }
       await fetch(url, {
         method: method,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(this.form)
       });
+      // nuevo para examen
+      if(this.form.estado!='active'){
+        await this.hecharDeClase();
+      }
+     
 
       this.resetForm();
-      this.cargarCursos();
+      await this.cargarCursos();
+      this.mostrarPanelEstudiantes=false;
     },
     editar(curso) {
       this.form = { ...curso }; // Copia el curso al formulario
@@ -99,7 +119,7 @@ export default {
       }
     },
     resetForm() {
-      this.form = { id: null, name: '', description: '' };
+      this.form = { id: null, name: '', description: '',estado:'active' };
       this.editando = false;
     },
     async listaEstudiantes(curso) {
@@ -114,7 +134,29 @@ export default {
       } catch (error) {
         console.error("Error cargando estudiantes:", error);
       }
+    },
+    // nuevo para examen
+   async hecharDeClase() {
+  if (this.estudiantesDelCurso.length >= 1) {
+    for (const e of this.estudiantesDelCurso) {
+      console.log("Desvinculando estudiante ID:", e.id); 
+     const res= await fetch(`http://localhost:8080/api/students/${e.id}`, { 
+        method: 'PATCH',
+        headers: { 'Accept': 'application/json' } 
+      });
+      console.log("esta es la respuesta" + await res.json());
     }
+  }
+},
+    // nuevo para examen
+    async obtenerEstudiantesSilencioso(idCurso) {
+        try {
+            const res = await fetch(`http://localhost:8080/api/courses/${idCurso}/students`);
+            this.estudiantesDelCurso = await res.json();
+        } catch (error) {
+            console.error("Error al obtener estudiantes:", error);
+        }
+    },
   },
   mounted() {
     this.cargarCursos();

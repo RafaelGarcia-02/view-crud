@@ -9,7 +9,8 @@ class Course extends Model
 {
     protected $fillable =[
         'name',
-        'description'
+        'description',
+        'estado' // nuevo para examen
     ];
     public function students(){
         return $this->hasMany(Student::class);

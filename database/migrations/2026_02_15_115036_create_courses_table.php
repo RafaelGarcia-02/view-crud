@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('description');
+            $table->enum('estado',['active','draft','archived'])->default('active'); // nuevo para examen
             $table->timestamps();
         });
     }

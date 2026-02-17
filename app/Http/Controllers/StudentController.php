@@ -18,7 +18,7 @@ class StudentController extends Controller
         return response()->json($student->load('course'));
     }
     public function show($id){
-        $student = Student::with('courses')->find($id);
+        $student = Student::with('course')->find($id);
         if($student){
             return response()->json($student);
         }
@@ -28,7 +28,7 @@ class StudentController extends Controller
 
     }
     public function update(Request $request,$id){
-        $$student = Student::with('courses')->find($id);
+        $student = Student::with('course')->find($id);
         if($student){
             $student->update($request->all());
             return response()->json($student);
@@ -39,14 +39,27 @@ class StudentController extends Controller
 
     }
     public function destroy($id){
-        $student = Student::with('courses')->find($id);
+        $student = Student::with('course')->find($id);
         if($student){
             $student->delete();
             return response()->json(['message'=>'student delete succesfully']);
         }
         else{
-            return response()->json(['message'=>'student not found']);
+            return response()->json(['message'=>'student not found'],404);
         }
         
+    }
+    // nuevo para el examen
+    public function desvincular($id){
+        
+        $student = Student::with('course')->find($id);
+        if($student){
+            $student->course_id=null;
+            $student->save();
+            return response()->json($student);
+        }
+        else{
+            return response()->json(['message'=>'student not found'],404);
+        }
     }
 }

@@ -42,7 +42,8 @@
         <div class="col-md-4 mb-2">
           <select v-model="form.course_id" class="form-select">
             <option :value="null">Selecciona un curso</option>
-            <option v-for="c in courses" :key="c.id" :value="c.id">
+            <!-- Nuevo para examen-->
+            <option v-for="c in cursosActivos" :key="c.id" :value="c.id">
               {{ c.name }}
             </option>
           </select>
@@ -59,6 +60,8 @@
 </template>
 
 <script>
+import { transformWithEsbuild } from 'vite';
+
 export default {
   data() {
     return {
@@ -76,6 +79,9 @@ export default {
       return this.students.filter(s =>
         s.name.toLowerCase().includes(this.filtro.toLowerCase())
       );
+    },
+    cursosActivos(){ // nuevo para eexamen
+      return this.courses.filter(c=>c.estado==='active');
     }
   },
   methods: {
